@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NBA 2K26 Mobile (Mini Demo)</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0b0b0b;
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #court {
+      background: linear-gradient(#c68642, #a66a2c);
+      border: 4px solid #fff;
+      border-radius: 16px;
+      touch-action: none;
+    }
+    #ui {
+      margin-top: 10px;
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      padding: 12px 18px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #1e90ff;
+      color: white;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <h2>NBA 2K26 Mobile – Prototype</h2>
+  <canvas id="court" width="360" height="520"></canvas>
+  <div id="ui">
+    <button id="shootBtn">Shoot</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('court');
+    const ctx = canvas.getContext('2d');
+
+    let player = { x: 180, y: 420, r: 12 };
+    let ball = { x: 180, y: 410, r: 6, vx: 0, vy: 0, shooting: false };
+    let hoop = { x: 180, y: 80, r: 16 };
+
+    function drawCourt() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Hoop
+      ctx.strokeStyle = 'red';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(hoop.x, hoop.y, hoop.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Player
+      ctx.fillStyle = 'blue';
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ball
+      ctx.fillStyle = 'orange';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function update() {
+      if (ball.shooting) {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+        ball.vy += 0.3; // gravity
+
+        // Score detection
+        const dx = ball.x - hoop.x;
+        const dy = ball.y - hoop.y;
+        if (Math.sqrt(dx * dx + dy * dy) < hoop.r) {
+          alert('BUCKET! 🏀');
+          resetBall();
+        }
+
+        // Miss
+        if (ball.y > canvas.height) {
+          resetBall();
+        }
+      }
+      drawCourt();
+      requestAnimationFrame(update);
+    }
+
+    function shoot() {
+      if (ball.shooting) return;
+      ball.shooting = true;
+      ball.vx = (hoop.x - ball.x) * 0.05;
+      ball.vy = -8;
+    }
+
+    function resetBall() {
+      ball.x = player.x;
+      ball.y = player.y - 10;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.shooting = false;
+    }
+
+    // Touch movement
+    canvas.addEventListener('touchmove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const touch = e.touches[0];
+      player.x = touch.clientX - rect.left;
+      ball.x = player.x;
+    });
+
+    document.getElementById('shootBtn').onclick = shoot;
+    document.getElementById('resetBtn').onclick = resetBall;
+
+    drawCourt();
+    update();
+  </script>
+</body>
+</html>
